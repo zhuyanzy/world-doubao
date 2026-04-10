@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清醒之蛋 - 世界生成创造力系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            background: linear-gradient(90deg, #a855f7, #6366f1, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+
+        .egg-animation {
+            width: 120px;
+            height: 160px;
+            margin: 20px auto;
+            background: radial-gradient(ellipse at 30% 30%, rgba(168, 85, 247, 0.4), transparent 50%),
+                        radial-gradient(ellipse at 70% 70%, rgba(99, 102, 241, 0.4), transparent 50%),
+                        linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: glow 3s ease-in-out infinite;
+            box-shadow: 0 0 60px rgba(168, 85, 247, 0.3),
+                        inset 0 0 30px rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1) drop-shadow(0 0 20px rgba(168, 85, 247, 0.5)); }
+            50% { filter: brightness(1.2) drop-shadow(0 0 40px rgba(6, 182, 212, 0.5)); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #a5b4fc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        textarea, input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .image-container {
+            aspect-ratio: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .genetic-code {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .gene-bar {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .gene-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a855f7, #06b6d4);
+            border-radius: 8px;
+            transition: width 0.5s;
+        }
+
+        .gene-label {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            padding: 6px 14px;
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #c4b5fd;
+        }
+
+        .feedback-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .rating {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .star {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #4b5563;
+            transition: all 0.3s;
+        }
+
+        .star:hover, .star.active {
+            color: #fbbf24;
+            transform: scale(1.1);
+        }
+
+        .evolution-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #818cf8;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #a855f7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .variations-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .variation-item {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .variation-item:hover {
+            border-color: #a855f7;
+            transform: scale(1.02);
+        }
+
+        .variation-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .prompt-display {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: #9ca3af;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .aspect-checkboxes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .checkbox-label:hover {
+            background: rgba(168, 85, 247, 0.2);
+        }
+
+        .checkbox-label input {
+            width: auto;
+        }
+
+        @media (max-width: 968px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="egg-animation"></div>
+            <h1 class="logo">清醒之蛋</h1>
+            <p class="subtitle">LUCID DREAM - 基于用户记忆标签的世界生成创造力系统</p>
+        </header>
+
+        <div class="grid">
+            <div class="panel">
+                <h2 class="panel-title">🌱 孵化梦境种子</h2>
+                
+                <div class="form-group">
+                    <label>描述你的梦境</label>
+                    <textarea id="dreamPrompt" rows="4" placeholder="例如：漂浮在云端的水晶城堡，周围环绕着彩虹，宁静而神秘的氛围..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>记忆标签（自动提取，可补充）</label>
+                    <input id="memoryTags" placeholder="输入标签，用逗号分隔...">
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="createSeed()">
+                        ✨ 孵化种子
+                    </button>
+                    <button class="btn btn-secondary" onclick="randomSeed()">
+                        🎲 随机梦境
+                    </button>
+                </div>
+
+                <div id="extractedTags" class="tags-container"></div>
+
+                <div class="feedback-section">
+                    <h3 style="color: #a5b4fc; margin-bottom: 15px;">🔄 演化控制</h3>
+                    
+                    <label>满意度评分</label>
+                    <div class="rating" id="ratingStars">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+
+                    <label>偏好强化的方面</label>
+                    <div class="aspect-checkboxes" id="preferredAspects">
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="atmosphere"> 氛围
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="lighting"> 光照
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="colorPalette"> 色彩
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="surrealism"> 超现实
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="natureElements"> 自然元素
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="architecture"> 建筑
+                        </label>
+                    </div>
+
+                    <label>希望变异的方面</label>
+                    <div class="aspect-checkboxes" id="mutatedAspects">
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="density"> 密度
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="emotion"> 情感
+                        </label>
+                    </div>
+
+                    <div class="btn-group" style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="evolveSeed()">
+                            🧬 演化种子
+                        </button>
+                        <button class="btn btn-secondary" onclick="generateVariations()">
+                            🎨 生成变种
+                        </button>
+                    </div>
+                </div>
+
+                <div class="evolution-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="genValue">0</div>
+                        <div class="stat-label">演化代数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="fitnessValue">0.5</div>
+                        <div class="stat-label">适应度</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="complexityValue">0</div>
+                        <div class="stat-label">复杂度</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel-title">🌍 梦境世界</h2>
+                
+                <div class="image-container" id="imageContainer">
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                    </div>
+                    <div class="placeholder" id="placeholder">
+                        <div style="font-size: 4rem; margin-bottom: 20px;">🥚</div>
+                        <p>输入你的梦境描述，孵化第一个世界种子...</p>
+                    </div>
+                    <img id="generatedImage" style="display: none;" alt="Generated dream world">
+                </div>
+
+                <div id="promptDisplay" class="prompt-display" style="display: none;"></div>
+
+                <h3 style="margin: 25px 0 10px; color: #a5b4fc;">🧬 遗传密码</h3>
+                <div class="genetic-code" id="geneticCode"></div>
+
+                <h3 style="margin: 25px 0 10px; color: #a5b4fc;">🖼️ 演化变种</h3>
+                <div class="variations-grid" id="variationsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSeed = null;
+        let currentRating = 0;
+
+        async function createSeed() {
+            const prompt = document.getElementById('dreamPrompt').value;
+            if (!prompt) {
+                alert('请输入梦境描述');
+                return;
+            }
+
+            showLoading(true);
+            
+            const tagsInput = document.getElementById('memoryTags').value;
+            const tags = tagsInput ? tagsInput.split(',').map(t => ({ name: t.trim(), weight: 0.6 })) : [];
+
+            try {
+                const response = await fetch('/api/world-seed/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, tags })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Server error: ' + response.status);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success && data.seed) {
+                    currentSeed = data.seed;
+                    displayExtractedTags(currentSeed.memoryTags);
+                    updateUI();
+                    showPlaceholderImmediately();
+                    showLoading(false);
+                    generateImageNoWait();
+                } else {
+                    throw new Error(data.error || '创建种子失败');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('创建种子失败: ' + error.message);
+                showLoading(false);
+            }
+        }
+
+        async function randomSeed() {
+            showLoading(true);
+            
+            try {
+                const response = await fetch('/api/generation/generate-random', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Server error: ' + response.status);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success && data.seed) {
+                    currentSeed = data.seed;
+                    document.getElementById('dreamPrompt').value = currentSeed.prompt;
+                    displayExtractedTags(currentSeed.memoryTags);
+                    updateUI();
+                    showPlaceholderImmediately();
+                    showLoading(false);
+                    displayImage(data.imageUrl);
+                } else {
+                    throw new Error(data.error || '生成随机梦境失败');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('生成随机梦境失败: ' + error.message);
+                showLoading(false);
+            }
+        }
+
+        function showPlaceholderImmediately() {
+            const img = document.getElementById('generatedImage');
+            const placeholder = document.getElementById('placeholder');
+            const promptDisplay = document.getElementById('promptDisplay');
+            
+            img.src = 'data:image/svg+xml,' + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+                    <defs>
+                        <linearGradient id="dreamgrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:%23a855f7;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:%236366f1;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:%2306b6d4;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="512" height="512" fill="url(%23dreamgrad)"/>
+                    <text x="256" y="180" font-family="Arial" font-size="72" fill="white" text-anchor="middle">🥚</text>
+                    <text x="256" y="260" font-family="Arial" font-size="22" fill="white" text-anchor="middle">梦境世界孵化中</text>
+                    <text x="256" y="300" font-family="Arial" font-size="13" fill="rgba(255,255,255,0.7)" text-anchor="middle">第 ${currentSeed ? currentSeed.generation : 0} 代 · 适应度 ${currentSeed ? (currentSeed.fitnessScore * 100).toFixed(0) : 50}%</text>
+                </svg>
+            `);
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+            promptDisplay.style.display = 'block';
+            promptDisplay.textContent = '增强提示词: ' + (currentSeed ? currentSeed.enhancedPrompt : '');
+        }
+
+        async function generateImageNoWait() {
+            if (!currentSeed) return;
+            
+            try {
+                const response = await fetch('/api/generation/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ seedId: currentSeed.id })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Server error: ' + response.status);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const img = document.getElementById('generatedImage');
+                    img.src = data.imageUrl;
+                }
+                
+            } catch (error) {
+                console.error('Image generation error:', error);
+            }
+        }
+
+        async function generateImage() {
+            if (!currentSeed) return;
+            
+            showLoading(true);
+            showPlaceholderImmediately();
+            showLoading(false);
+            generateImageNoWait();
+        }
+
+        async function evolveSeed() {
+            if (!currentSeed) {
+                alert('请先生成一个梦境种子');
+                return;
+            }
+
+            if (currentRating === 0) {
+                alert('请先给出满意度评分');
+                return;
+            }
+
+            showLoading(true);
+
+            const preferredAspects = [];
+            document.querySelectorAll('#preferredAspects input:checked').forEach(cb => {
+                preferredAspects.push(cb.value);
+            });
+
+            const mutatedAspects = [];
+            document.querySelectorAll('#mutatedAspects input:checked').forEach(cb => {
+                mutatedAspects.push(cb.value);
+            });
+
+            try {
+                const response = await fetch(`/api/world-seed/${currentSeed.id}/evolve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        rating: currentRating / 5,
+                        preferredAspects,
+                        mutatedAspects
+                    })
+                });
+
+                const data = await response.json();
+                currentSeed = data.seed;
+                updateUI();
+                showPlaceholderImmediately();
+                showLoading(false);
+                generateImageNoWait();
+
+                fetch('/api/memory/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        seedId: currentSeed.id,
+                        feedback: {
+                            rating: currentRating / 5,
+                            comments: '',
+                            preferredTags: preferredAspects,
+                            avoidedTags: []
+                        },
+                        generatedImage: null
+                    })
+                });
+
+            } catch (error) {
+                console.error('Error:', error);
+                showLoading(false);
+            }
+        }
+
+        async function generateVariations() {
+            if (!currentSeed) return;
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch('/api/generation/variations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ seedId: currentSeed.id, variationCount: 4 })
+                });
+
+                const data = await response.json();
+                displayVariations(data.variations);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+            
+            showLoading(false);
+        }
+
+        function displayImage(url) {
+            const img = document.getElementById('generatedImage');
+            const placeholder = document.getElementById('placeholder');
+            const promptDisplay = document.getElementById('promptDisplay');
+            
+            img.onload = function() {
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+                showLoading(false);
+            };
+            
+            img.onerror = function() {
+                console.error('Image load failed, using fallback');
+                img.src = 'data:image/svg+xml,' + encodeURIComponent(`
+                    <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:%23a855f7;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:%236366f1;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="512" height="512" fill="url(%23grad1)"/>
+                        <text x="256" y="200" font-family="Arial" font-size="60" fill="white" text-anchor="middle">🌙</text>
+                        <text x="256" y="280" font-family="Arial" font-size="24" fill="white" text-anchor="middle">梦境世界生成中</text>
+                        <text x="256" y="320" font-family="Arial" font-size="14" fill="rgba(255,255,255,0.7)" text-anchor="middle">${currentSeed ? currentSeed.enhancedPrompt.substring(0, 50) + '...' : ''}</text>
+                    </svg>
+                `);
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+                showLoading(false);
+            };
+            
+            img.src = url;
+            promptDisplay.style.display = 'block';
+            promptDisplay.textContent = '增强提示词: ' + (currentSeed ? currentSeed.enhancedPrompt : '');
+        }
+
+        function displayExtractedTags(tags) {
+            const container = document.getElementById('extractedTags');
+            container.innerHTML = tags.map(tag => 
+                `<span class="tag">${tag.name} [${tag.category}]</span>`
+            ).join('');
+        }
+
+        function displayVariations(variations) {
+            const grid = document.getElementById('variationsGrid');
+            grid.innerHTML = variations.map(v => `
+                <div class="variation-item" onclick="selectVariation('${v.seedId}')">
+                    <img src="${v.imageUrl}" alt="Variation ${v.variationNumber}" loading="lazy">
+                </div>
+            `).join('');
+        }
+
+        function selectVariation(seedId) {
+            alert(`选择变种种子: ${seedId}，可以作为新种子继续演化！`);
+        }
+
+        function updateUI() {
+            document.getElementById('genValue').textContent = currentSeed.generation;
+            document.getElementById('fitnessValue').textContent = currentSeed.fitnessScore.toFixed(2);
+            document.getElementById('complexityValue').textContent = currentSeed.complexity.toFixed(2);
+
+            const geneticCode = document.getElementById('geneticCode');
+            geneticCode.innerHTML = Object.entries(currentSeed.geneticCode).map(([key, value]) => `
+                <div>
+                    <div class="gene-label">
+                        <span>${getGeneName(key)}</span>
+                        <span>${(value * 100).toFixed(0)}%</span>
+                    </div>
+                    <div class="gene-bar">
+                        <div class="gene-fill" style="width: ${value * 100}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getGeneName(key) {
+            const names = {
+                atmosphere: '氛围',
+                lighting: '光照',
+                colorPalette: '色彩',
+                density: '密度',
+                surrealism: '超现实',
+                natureElements: '自然',
+                architecture: '建筑',
+                emotion: '情感'
+            };
+            return names[key] || key;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        document.querySelectorAll('.star').forEach(star => {
+            star.addEventListener('click', function() {
+                currentRating = parseInt(this.dataset.value);
+                document.querySelectorAll('.star').forEach((s, i) => {
+                    s.classList.toggle('active', i < currentRating);
+                });
+            });
+        });
+
+        window.addEventListener('load', async () => {
+            const response = await fetch('/api/memory/tags');
+            const data = await response.json();
+            console.log('记忆库状态:', data.stats);
+        });
+    </script>
+</body>
+</html>
